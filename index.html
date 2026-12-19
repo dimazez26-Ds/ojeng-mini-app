@@ -152,9 +152,18 @@
     .item-val { font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 0 14px rgba(34, 211, 238, 0.36); }
     .empty { text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 0.8rem; border: 1px dashed rgba(34, 211, 238, 0.32); border-radius: 14px; }
     #msg { text-align: center; font-size: 0.78rem; font-weight: 800; margin-top: 10px; min-height: 18px; color: var(--neon); }
+
+    .kb-sink {
+      position: fixed;
+      top: 0; left: -9999px;
+      width: 1px; height: 1px;
+      opacity: 0; border: 0; padding: 0;
+    }
   </style>
 </head>
 <body>
+  <input id="kbSink" class="kb-sink" tabindex="-1" aria-hidden="true" readonly>
+
   <main class="app">
     <section class="panel">
       <div class="top">
@@ -181,11 +190,11 @@
         <span class="head-title">Set by Ojeng</span>
         <span class="badge" id="countBadge">0 Item</span>
       </div>
-      <div class="row">
-        <input id="seqInput" placeholder="Contoh: 23-30-21 (Enter = Set)" autocomplete="off" enterkeyhint="done">
-        <button class="btn-set" id="btnSet">Set</button>
-        <button class="btn-reset" id="btnReset">Reset</button>
-      </div>
+      <form class="row" id="seqForm" novalidate>
+        <input id="seqInput" type="text" inputmode="text" enterkeyhint="done" placeholder="Angka 1-54 (contoh: 20-21-54)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="btn-set" id="btnSet">Set</button>
+        <button type="button" class="btn-reset" id="btnReset">Reset</button>
+      </form>
       <div id="msg"></div>
     </section>
 
@@ -200,6 +209,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const MIN_VAL = 1;
+    const MAX_VAL = 54;
 
     const tg = window.Telegram?.WebApp;
     function applyTgTopPadding() {
@@ -244,7 +256,9 @@
     const countBadge = document.getElementById("countBadge");
     const itemsBox = document.getElementById("itemsBox");
     const msgEl = document.getElementById("msg");
+    const seqForm = document.getElementById("seqForm");
     const seqInput = document.getElementById("seqInput");
+    const kbSink = document.getElementById("kbSink");
     const btnSet = document.getElementById("btnSet");
     const btnReset = document.getElementById("btnReset");
 
@@ -265,6 +279,45 @@
       msgEl.style.color = isErr ? "#fb7185" : "#34d399";
       msgEl.textContent = text;
       setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 2600);
+    }
+
+    function dismissKeyboard() {
+      seqInput.blur();
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      try {
+        kbSink.focus({ preventScroll: true });
+        kbSink.blur();
+      } catch {}
+      try {
+        tg?.WebView?.postEvent?.("web_app_hide_keyboard");
+      } catch {}
+      setTimeout(() => {
+        seqInput.blur();
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      }, 60);
+    }
+
+    function parseSequence(rawText) {
+      const tokens = rawText.trim().split(/[-,\s]+/).filter(Boolean);
+      if (!tokens.length) {
+        return { error: `Isi angka ${MIN_VAL}-${MAX_VAL} (contoh: 20-21-54)` };
+      }
+      const values = [];
+      for (const token of tokens) {
+        if (!/^\d+$/.test(token)) {
+          return { error: `"${token}" bukan angka valid (${MIN_VAL}-${MAX_VAL})` };
+        }
+        const num = Number(token);
+        if (num < MIN_VAL || num > MAX_VAL) {
+          return { error: `Angka ${num} di luar batas ${MIN_VAL}-${MAX_VAL}` };
+        }
+        values.push(String(num));
+      }
+      return { values };
     }
 
     function loadItems() {
@@ -332,27 +385,36 @@
 
     async function handleSet() {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
-      const parts = seqInput.value.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!parts.length) return showMsg("Isi contoh: 23-30-21", true);
+      const rawText = seqInput.value;
+      const parsed = parseSequence(rawText);
+      if (parsed.error) return showMsg(parsed.error, true);
+
+      const parts = parsed.values;
+      seqInput.value = "";
+      dismissKeyboard();
 
       btnSet.disabled = true;
       try {
         await replaceFirebaseNumbers(parts);
-        saveItems(parts.map(String));
+        saveItems(parts);
         renderItems();
         tg?.HapticFeedback?.notificationOccurred("success");
         showMsg(`Tersimpan (${parts.length} item)`);
       } catch {
+        seqInput.value = rawText;
         showMsg("Gagal menyimpan ke Firebase", true);
       } finally {
         btnSet.disabled = false;
       }
     }
 
-    btnSet.onclick = handleSet;
+    seqForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleSet();
+    });
 
     seqInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" || e.keyCode === 13) {
         e.preventDefault();
         handleSet();
       }
@@ -360,11 +422,13 @@
 
     btnReset.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
+      seqInput.value = "";
+      dismissKeyboard();
+
       btnReset.disabled = true;
       try {
         await replaceFirebaseNumbers([]);
         saveItems([]);
-        seqInput.value = "";
         renderItems();
         tg?.HapticFeedback?.notificationOccurred("warning");
         showMsg("Daftar & input di-reset");
