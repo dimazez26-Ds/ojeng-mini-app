@@ -16,7 +16,6 @@
       --blue: #3b82f6;
       --violet: #a855f7;
       --neon: #34d399;
-      --amber: #fbbf24;
       --rose: #fb7185;
       --tg-top-pad: 56px;
     }
@@ -27,10 +26,7 @@
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
-      width: 100%;
+      margin: 0; padding: 0; min-height: 100dvh; width: 100%;
       background:
         radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.22), transparent 40%),
         radial-gradient(circle at 90% 18%, rgba(168, 85, 247, 0.16), transparent 42%),
@@ -45,58 +41,31 @@
     }
 
     body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 2px,
-        rgba(34, 211, 238, 0.025) 3px,
-        rgba(34, 211, 238, 0.025) 4px
-      );
+      content: ""; position: fixed; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(34, 211, 238, 0.025) 3px, rgba(34, 211, 238, 0.025) 4px);
       z-index: 1;
     }
 
     .app {
-      position: relative;
-      z-index: 2;
-      min-height: 100dvh;
-      width: 100%;
-      max-width: 720px;
-      margin: 0 auto;
+      position: relative; z-index: 2; min-height: 100dvh; width: 100%; max-width: 720px; margin: 0 auto;
       padding: calc(max(16px, env(safe-area-inset-top)) + var(--tg-top-pad)) 14px max(24px, env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      display: flex; flex-direction: column; gap: 12px;
     }
 
     .panel {
-      position: relative;
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 18px 42px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
+      position: relative; background: var(--panel); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 18px 42px rgba(0, 0, 0, 0.5); overflow: hidden;
     }
 
     .panel::before {
-      content: "";
-      position: absolute;
-      top: 0; left: -40%; width: 40%; height: 2px;
+      content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 2px;
       background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
       animation: scan 4.5s linear infinite;
     }
 
     .panel::after {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      pointer-events: none;
-      border-radius: 12px;
+      content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 12px;
       background:
         linear-gradient(to right, var(--cyan) 2px, transparent 2px) 0 0 / 12px 2px no-repeat,
         linear-gradient(to bottom, var(--cyan) 2px, transparent 2px) 0 0 / 2px 12px no-repeat,
@@ -105,280 +74,74 @@
       opacity: 0.55;
     }
 
-    @keyframes scan {
-      0% { left: -45%; }
-      100% { left: 115%; }
-    }
+    @keyframes scan { 0% { left: -45%; } 100% { left: 115%; } }
 
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .title {
-      font-size: 1.08rem;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      color: #f8fafc;
-      text-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
-    }
-
-    .sub {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .title { font-size: 1.08rem; font-weight: 900; letter-spacing: 0.6px; color: #f8fafc; text-shadow: 0 0 14px rgba(34, 211, 238, 0.4); }
+    .sub { font-size: 0.74rem; color: #94a3b8; margin-top: 4px; }
     .sub strong { color: var(--cyan); }
 
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .pill, .mode-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.66rem;
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      white-space: nowrap;
-    }
-
     .pill {
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--neon);
-      border: 1px solid rgba(52, 211, 153, 0.45);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 900; letter-spacing: 0.8px; white-space: nowrap;
+      background: rgba(52, 211, 153, 0.14); color: var(--neon); border: 1px solid rgba(52, 211, 153, 0.45);
     }
 
-    .mode-pill.armed {
-      background: rgba(34, 211, 238, 0.16);
-      color: var(--cyan);
-      border: 1px solid rgba(34, 211, 238, 0.48);
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 
-    .mode-pill.frozen {
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--amber);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-    }
-
-    .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 10px currentColor;
-      animation: pulse 1.6s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .stat {
-      background: rgba(4, 7, 17, 0.82);
-      border: 1px solid rgba(34, 211, 238, 0.22);
-      border-radius: 13px;
-      padding: 11px 10px;
-    }
-
-    .stat small {
-      display: block;
-      font-size: 0.62rem;
-      color: var(--muted);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .stat strong {
-      display: block;
-      margin-top: 5px;
-      font-size: 0.94rem;
-      color: #f8fafc;
-    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .stat { background: rgba(4, 7, 17, 0.82); border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 13px; padding: 12px; }
+    .stat small { display: block; font-size: 0.64rem; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
+    .stat strong { display: block; margin-top: 5px; font-size: 1rem; color: #f8fafc; }
 
     .telemetry {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      padding: 8px 11px;
-      border-radius: 11px;
-      background: rgba(34, 211, 238, 0.06);
-      border: 1px dashed rgba(34, 211, 238, 0.26);
-      font-size: 0.68rem;
-      color: #bae6fd;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px;
+      padding: 8px 12px; border-radius: 11px; background: rgba(34, 211, 238, 0.06);
+      border: 1px dashed rgba(34, 211, 238, 0.26); font-size: 0.68rem; color: #bae6fd;
     }
 
-    .bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 12px;
-    }
-
-    .bars i {
-      display: block;
-      width: 3px;
-      border-radius: 2px;
-      background: var(--cyan);
-      animation: eq 1.2s ease-in-out infinite;
-    }
-
-    .bars i:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .bars i { display: block; width: 3px; border-radius: 2px; background: var(--cyan); animation: eq 1.2s ease-in-out infinite; }
+    .bars i:nth-child(1) { height: 5px; }
     .bars i:nth-child(2) { height: 9px; animation-delay: 0.2s; }
     .bars i:nth-child(3) { height: 12px; animation-delay: 0.4s; }
     .bars i:nth-child(4) { height: 7px; animation-delay: 0.6s; }
+    @keyframes eq { 0%, 100% { opacity: 0.35; transform: scaleY(0.7); } 50% { opacity: 1; transform: scaleY(1.1); } }
 
-    @keyframes eq {
-      0%, 100% { opacity: 0.35; transform: scaleY(0.7); }
-      50% { opacity: 1; transform: scaleY(1.1); }
-    }
-
-    .head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .head-title {
-      font-size: 0.82rem;
-      font-weight: 900;
-      letter-spacing: 0.9px;
-      text-transform: uppercase;
-      color: var(--cyan);
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: #04101d;
-      background: linear-gradient(90deg, var(--cyan), #a5f3fc);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .head-title { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.9px; text-transform: uppercase; color: var(--cyan); }
+    .badge { font-size: 0.68rem; font-weight: 900; color: #04101d; background: linear-gradient(90deg, var(--cyan), #a5f3fc); padding: 3px 10px; border-radius: 999px; }
 
     .row { display: flex; gap: 8px; }
-
     input {
-      flex: 1;
-      min-width: 0;
-      padding: 12px 13px;
-      border-radius: 12px;
-      border: 1px solid rgba(34, 211, 238, 0.38);
-      background: rgba(4, 7, 17, 0.92);
-      color: #f8fafc;
-      font-size: 0.92rem;
-      outline: none;
+      flex: 1; min-width: 0; padding: 12px 13px; border-radius: 12px;
+      border: 1px solid rgba(34, 211, 238, 0.38); background: rgba(4, 7, 17, 0.92); color: #f8fafc; font-size: 0.92rem; outline: none;
     }
-
-    input:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
-    }
+    input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18); }
 
     button {
-      padding: 12px 14px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 900;
-      font-size: 0.8rem;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      cursor: pointer;
-      white-space: nowrap;
+      padding: 12px 14px; border: none; border-radius: 12px; font-weight: 900; font-size: 0.8rem;
+      letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
     }
-
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-set {
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      color: #04101d;
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    .btn-set { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04101d; box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
+    .btn-reset { background: rgba(251, 113, 133, 0.14); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.42); }
+
+    .list-panel { flex: 1; display: flex; flex-direction: column; }
+    .items { display: flex; flex-direction: column; gap: 8px; }
+
+    .item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(4, 7, 17, 0.86); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-left: 3px solid var(--cyan); border-radius: 13px; padding: 12px 14px;
     }
-
-    .btn-reset {
-      background: rgba(251, 113, 133, 0.14);
-      color: var(--rose);
-      border: 1px solid rgba(251, 113, 133, 0.42);
-    }
-
-    .steps-panel { flex: 1; display: flex; flex-direction: column; }
-    .steps { display: flex; flex-direction: column; gap: 8px; }
-
-    .step {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(4, 7, 17, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-left: 3px solid rgba(34, 211, 238, 0.45);
-      border-radius: 13px;
-      padding: 12px 14px;
-    }
-
-    .step.active {
-      border-color: rgba(34, 211, 238, 0.72);
-      border-left: 4px solid var(--cyan);
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.08));
-      box-shadow: 0 0 20px rgba(34, 211, 238, 0.16);
-    }
-
-    .step-left { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: #cbd5e1; }
-
-    .tag {
-      background: linear-gradient(90deg, var(--cyan), #67e8f9);
-      color: #04101d;
-      font-size: 0.62rem;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 5px;
-      letter-spacing: 0.6px;
-    }
-
-    .step-val {
-      font-size: 1.08rem;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 12px rgba(34, 211, 238, 0.32);
-    }
-
-    .empty {
-      text-align: center;
-      padding: 24px 12px;
-      color: #94a3b8;
-      font-size: 0.8rem;
-      border: 1px dashed rgba(34, 211, 238, 0.32);
-      border-radius: 13px;
-    }
-
-    #msg {
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 800;
-      margin-top: 10px;
-      min-height: 18px;
-      color: var(--neon);
-    }
+    .item-meta { font-size: 0.78rem; color: #94a3b8; }
+    .item-val { font-size: 1.08rem; font-weight: 900; color: #fff; text-shadow: 0 0 12px rgba(34, 211, 238, 0.32); }
+    .empty { text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 0.8rem; border: 1px dashed rgba(34, 211, 238, 0.32); border-radius: 13px; }
+    #msg { text-align: center; font-size: 0.78rem; font-weight: 800; margin-top: 10px; min-height: 18px; color: var(--neon); }
   </style>
 </head>
 <body>
@@ -389,42 +152,38 @@
           <div class="title" id="userName">OJENG // TERMINAL</div>
           <div class="sub">UID: <strong id="userIdText">-</strong></div>
         </div>
-        <div class="status-group">
-          <span class="mode-pill frozen" id="modePill">STEP: FROZEN</span>
-          <span class="pill" id="liveBadge"><span class="dot"></span><span id="liveText">SYNC</span></span>
-        </div>
+        <span class="pill" id="liveBadge"><span class="dot"></span><span id="liveText">SYNC</span></span>
       </div>
 
       <div class="stats">
         <div class="stat"><small>Status</small><strong id="statusText">-</strong></div>
-        <div class="stat"><small>Current Step</small><strong id="stepText">-</strong></div>
         <div class="stat"><small>Masa Aktif</small><strong id="expiryText">-</strong></div>
       </div>
 
       <div class="telemetry">
-        <span id="syncMeta">SYNC: --:--:--</span>
+        <span id="syncMeta">SET BY OJENG</span>
         <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </div>
     </section>
 
     <section class="panel">
       <div class="head">
-        <span class="head-title">Sequence Injector</span>
-        <span class="badge" id="countBadge">0 Step</span>
+        <span class="head-title">Set by Ojeng</span>
+        <span class="badge" id="countBadge">0 Item</span>
       </div>
       <div class="row">
-        <input id="seqInput" placeholder="Contoh: 30-28" autocomplete="off">
+        <input id="seqInput" placeholder="Contoh: 36-30-21" autocomplete="off">
         <button class="btn-set" id="btnSet">Set</button>
         <button class="btn-reset" id="btnReset">Reset</button>
       </div>
       <div id="msg"></div>
     </section>
 
-    <section class="panel steps-panel">
+    <section class="panel list-panel">
       <div class="head">
-        <span class="head-title">Active Queue</span>
+        <span class="head-title">Jadwal Tersimpan</span>
       </div>
-      <div class="steps" id="stepsBox"></div>
+      <div class="items" id="itemsBox"></div>
     </section>
   </main>
 
@@ -464,21 +223,16 @@
 
     const tgUser = tg?.initDataUnsafe?.user;
     const activeId = tgUser?.id ? String(tgUser.id) : "";
-    const stepsKey = activeId ? `ojeng_steps_${activeId}` : "";
-    const stepIdxKey = activeId ? `ojeng_step_idx_${activeId}` : "";
-    const stepArmedKey = activeId ? `ojeng_step_armed_${activeId}` : "";
-    const lastRemoteKey = activeId ? `ojeng_last_remote_step_${activeId}` : "";
+    const itemsKey = activeId ? `ojeng_items_${activeId}` : "";
 
     const userNameEl = document.getElementById("userName");
     const userIdTextEl = document.getElementById("userIdText");
-    const modePill = document.getElementById("modePill");
     const liveTextEl = document.getElementById("liveText");
     const statusText = document.getElementById("statusText");
-    const stepText = document.getElementById("stepText");
     const expiryText = document.getElementById("expiryText");
     const syncMeta = document.getElementById("syncMeta");
     const countBadge = document.getElementById("countBadge");
-    const stepsBox = document.getElementById("stepsBox");
+    const itemsBox = document.getElementById("itemsBox");
     const msgEl = document.getElementById("msg");
     const btnSet = document.getElementById("btnSet");
     const btnReset = document.getElementById("btnReset");
@@ -502,113 +256,56 @@
       setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 2600);
     }
 
-    function loadSteps() {
-      if (!stepsKey) return [];
+    function loadItems() {
+      if (!itemsKey) return [];
       try {
-        const raw = localStorage.getItem(stepsKey);
+        const raw = localStorage.getItem(itemsKey);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch { return []; }
     }
 
-    function saveSteps(arr) {
-      if (!stepsKey) return;
-      localStorage.setItem(stepsKey, JSON.stringify(arr));
+    function saveItems(arr) {
+      if (!itemsKey) return;
+      localStorage.setItem(itemsKey, JSON.stringify(arr));
     }
 
-    function loadStepIdx() {
-      if (!stepIdxKey) return 1;
-      const v = Number(localStorage.getItem(stepIdxKey));
-      return Number.isFinite(v) && v >= 1 ? v : 1;
+    function renderItems() {
+      const list = loadItems();
+      countBadge.textContent = `${list.length} Item`;
+      itemsBox.innerHTML = list.length
+        ? list.map((val, idx) => `
+            <div class="item">
+              <span class="item-meta">Set #${idx + 1}</span>
+              <strong class="item-val">${val}</strong>
+            </div>
+          `).join("")
+        : `<div class="empty">Belum ada angka yang di-set.</div>`;
     }
 
-    function saveStepIdx(v) {
-      if (!stepIdxKey) return;
-      localStorage.setItem(stepIdxKey, String(v));
-    }
-
-    function isStepArmed() {
-      if (!stepArmedKey) return false;
-      return localStorage.getItem(stepArmedKey) === "1";
-    }
-
-    function setStepArmed(armed) {
-      if (!stepArmedKey) return;
-      localStorage.setItem(stepArmedKey, armed ? "1" : "0");
-    }
-
-    function loadLastRemote() {
-      if (!lastRemoteKey) return null;
-      const raw = localStorage.getItem(lastRemoteKey);
-      if (raw === null) return null;
-      const v = Number(raw);
-      return Number.isFinite(v) ? v : null;
-    }
-
-    function saveLastRemote(v) {
-      if (!lastRemoteKey) return;
-      localStorage.setItem(lastRemoteKey, String(v));
-    }
-
-    function renderModeBadge() {
-      const armed = isStepArmed();
-      modePill.textContent = armed ? "STEP: ARMED" : "STEP: FROZEN";
-      modePill.className = `mode-pill ${armed ? "armed" : "frozen"}`;
-    }
-
-    function renderUI() {
-      renderModeBadge();
-      const list = loadSteps();
-      let cur = loadStepIdx();
-      if (list.length) {
-        if (cur > list.length) cur = 1;
-        saveStepIdx(cur);
-      }
-      stepText.textContent = list.length ? String(cur) : "-";
-      countBadge.textContent = `${list.length} Step`;
-
-      stepsBox.innerHTML = list.length
-        ? list.map((val, idx) => {
-            const stepNum = idx + 1;
-            const isActive = stepNum === cur;
-            return `
-              <div class="step ${isActive ? "active" : ""}">
-                <div class="step-left">
-                  <span>Step ${stepNum}</span>
-                  ${isActive ? '<span class="tag">NEXT</span>' : ""}
-                </div>
-                <strong class="step-val">${val}</strong>
-              </div>
-            `;
-          }).join("")
-        : `<div class="empty">Belum ada urutan yang di-inject dari web.</div>`;
-    }
-
-    async function replaceFirebaseSteps(parts) {
+    async function replaceFirebaseNumbers(parts) {
       const snap = await get(ref(db, activeId));
       const existing = snap.val() || {};
       const payload = { current_step: 1, last_update: Date.now() };
-
       Object.keys(existing).forEach((k) => {
         if (/^\d+$/.test(k)) payload[k] = null;
       });
       parts.forEach((v, i) => {
         payload[String(i + 1)] = String(v);
       });
-
       await update(ref(db, activeId), payload);
     }
 
     if (!activeId) {
       liveTextEl.textContent = "NO ID";
-      stepsBox.innerHTML = `<div class="empty">ID Telegram tidak terdeteksi. Buka Mini App dari tombol bot.</div>`;
+      itemsBox.innerHTML = `<div class="empty">ID Telegram tidak terdeteksi. Buka Mini App dari tombol bot.</div>`;
     } else {
-      renderUI();
+      renderItems();
       liveTextEl.textContent = "SYNC";
       onValue(ref(db, activeId), (snap) => {
         const data = snap.val();
         const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
-        syncMeta.textContent = `SYNC: ${now}`;
+        syncMeta.textContent = `SET BY OJENG · ${now}`;
 
         if (!data) {
           liveTextEl.textContent = "KOSONG";
@@ -619,43 +316,21 @@
         liveTextEl.textContent = "LIVE";
         statusText.textContent = data.status ?? "-";
         expiryText.textContent = formatExpiry(data.expiry);
-
-        const remoteStep = Number(data.current_step);
-        if (Number.isFinite(remoteStep)) {
-          const prevRemote = loadLastRemote();
-          if (prevRemote === null) {
-            saveLastRemote(remoteStep);
-          } else if (remoteStep !== prevRemote) {
-            saveLastRemote(remoteStep);
-            // Hanya maju +1 jika user sudah mengaktifkan lewat tombol SET (ARMED).
-            if (isStepArmed()) {
-              const list = loadSteps();
-              if (list.length > 0) {
-                const nextLocal = (loadStepIdx() % list.length) + 1;
-                saveStepIdx(nextLocal);
-                renderUI();
-              }
-            }
-          }
-        }
       });
     }
 
     btnSet.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
       const parts = document.getElementById("seqInput").value.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!parts.length) return showMsg("Isi contoh: 30-28", true);
+      if (!parts.length) return showMsg("Isi contoh: 36-30-21", true);
 
       btnSet.disabled = true;
       try {
-        await replaceFirebaseSteps(parts);
-        saveSteps(parts.map(String));
-        saveStepIdx(1);
-        saveLastRemote(1);
-        setStepArmed(true);
-        renderUI();
+        await replaceFirebaseNumbers(parts);
+        saveItems(parts.map(String));
+        renderItems();
         tg?.HapticFeedback?.notificationOccurred("success");
-        showMsg(`ARMED (${parts.length} step)`);
+        showMsg(`Tersimpan (${parts.length} item)`);
       } catch {
         showMsg("Gagal menyimpan ke Firebase", true);
       } finally {
@@ -665,17 +340,13 @@
 
     btnReset.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
-
       btnReset.disabled = true;
       try {
-        await replaceFirebaseSteps([]);
-        saveSteps([]);
-        saveStepIdx(1);
-        saveLastRemote(1);
-        setStepArmed(false);
-        renderUI();
+        await replaceFirebaseNumbers([]);
+        saveItems([]);
+        renderItems();
         tg?.HapticFeedback?.notificationOccurred("warning");
-        showMsg("FROZEN & di-reset");
+        showMsg("Daftar di-reset");
       } catch {
         showMsg("Gagal reset Firebase", true);
       } finally {
