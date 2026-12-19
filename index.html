@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OJENG Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 14px;
+      background: var(--tg-theme-bg-color, #0b1120);
+      color: var(--tg-theme-text-color, #f8fafc);
+    }
+    .card {
+      background: var(--tg-theme-secondary-bg-color, #1e293b);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .title { font-size: 1.05rem; font-weight: 800; }
+    .sub { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(74, 222, 128, 0.15); color: #4ade80; white-space: nowrap;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .stat {
+      background: rgba(15, 23, 42, 0.55); border-radius: 12px; padding: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .stat small { display: block; color: #94a3b8; font-size: 0.7rem; }
+    .stat strong { font-size: 0.9rem; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    input {
+      flex: 1; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem;
+    }
+    button {
+      padding: 11px 14px; border: none; border-radius: 10px;
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-set { background: #38bdf8; color: #0b1120; }
+    .btn-reset { background: #ef4444; color: #fff; }
+    .steps { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .step {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 10px 12px;
+    }
+    .step.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+    .tag {
+      background: #38bdf8; color: #0b1120; font-size: 0.65rem; font-weight: 800;
+      padding: 2px 6px; border-radius: 5px; margin-left: 6px;
+    }
+    #msg { text-align: center; font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div>
+        <div class="title" id="userName">OJENG Mini App</div>
+        <div class="sub">ID Telegram: <strong id="userIdText">-</strong></div>
+      </div>
+      <span class="pill" id="liveBadge">SYNC...</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Status</small><strong id="statusText">-</strong></div>
+      <div class="stat"><small>Current Step</small><strong id="stepText">-</strong></div>
+      <div class="stat"><small>Masa Aktif</small><strong id="expiryText">-</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="margin-top:0;">Atur Urutan Angka (contoh: 30-34-33)</div>
+    <div class="row">
+      <input id="seqInput" placeholder="Contoh: 30-34-33">
+      <button class="btn-set" id="btnSet">Set</button>
+      <button class="btn-reset" id="btnReset">Reset</button>
+    </div>
+    <div class="steps" id="stepsBox"></div>
+    <div id="msg"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const app = initializeApp({
+      databaseURL: "https://ojengkb-default-rtdb.asia-southeast1.firebasedatabase.app"
+    });
+    const db = getDatabase(app);
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    const activeId = tgUser?.id ? String(tgUser.id) : "";
+    let numKeys = [];
+
+    const userNameEl = document.getElementById("userName");
+    const userIdTextEl = document.getElementById("userIdText");
+    const liveBadge = document.getElementById("liveBadge");
+    const statusText = document.getElementById("statusText");
+    const stepText = document.getElementById("stepText");
+    const expiryText = document.getElementById("expiryText");
+    const stepsBox = document.getElementById("stepsBox");
+    const msgEl = document.getElementById("msg");
+
+    if (tgUser) {
+      userNameEl.textContent = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "User Telegram";
+    }
+    userIdTextEl.textContent = activeId || "Buka lewat Telegram";
+
+    function formatExpiry(exp) {
+      if (!exp) return "-";
+      const ms = Number(exp);
+      if (Number.isNaN(ms)) return "-";
+      const diffDays = Math.ceil((ms - Date.now()) / (24 * 60 * 60 * 1000));
+      return diffDays <= 0 ? "Expired" : `${diffDays} hari`;
+    }
+
+    function showMsg(text, isErr = false) {
+      msgEl.style.color = isErr ? "#f87171" : "#4ade80";
+      msgEl.textContent = text;
+      setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 2600);
+    }
+
+    if (!activeId) {
+      liveBadge.textContent = "NO ID";
+      stepsBox.innerHTML = `<div class="sub">ID Telegram tidak terdeteksi. Buka Mini App dari tombol bot.</div>`;
+    } else {
+      liveBadge.textContent = "SYNC...";
+      onValue(ref(db, activeId), (snap) => {
+        const data = snap.val();
+        if (!data) {
+          liveBadge.textContent = "KOSONG";
+          statusText.textContent = "-";
+          stepText.textContent = "-";
+          expiryText.textContent = "-";
+          stepsBox.innerHTML = `<div class="sub">ID belum terdaftar atau masa aktif belum diaktifkan admin.</div>`;
+          return;
+        }
+
+        liveBadge.textContent = "● LIVE";
+        statusText.textContent = data.status ?? "-";
+        const cur = Number(data.current_step ?? 1);
+        stepText.textContent = cur;
+        expiryText.textContent = formatExpiry(data.expiry);
+
+        numKeys = Object.keys(data).filter(k => /^\d+$/.test(k));
+        const sorted = [...numKeys].sort((a, b) => Number(a) - Number(b));
+
+        stepsBox.innerHTML = sorted.length
+          ? sorted.map(k => `
+              <div class="step ${Number(k) === cur ? "active" : ""}">
+                <span>Step ${k}${Number(k) === cur ? '<span class="tag">NEXT</span>' : ""}</span>
+                <strong>${data[k]}</strong>
+              </div>
+            `).join("")
+          : `<div class="sub">Urutan kosong.</div>`;
+      });
+    }
+
+    document.getElementById("btnSet").onclick = async () => {
+      if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
+      const parts = document.getElementById("seqInput").value.trim().split(/[-,\s]+/).filter(Boolean);
+      if (!parts.length) return showMsg("Isi contoh: 30-34-33", true);
+
+      const updates = { current_step: 1, last_update: Date.now() };
+      parts.forEach((v, i) => { updates[String(i + 1)] = String(v); });
+      await update(ref(db, activeId), updates);
+      tg?.HapticFeedback?.notificationOccurred("success");
+      showMsg("Urutan tersimpan");
+    };
+
+    document.getElementById("btnReset").onclick = async () => {
+      if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
+      for (const k of numKeys) {
+        await remove(ref(db, `${activeId}/${k}`));
+      }
+      await update(ref(db, activeId), { current_step: 1, last_update: Date.now() });
+      tg?.HapticFeedback?.notificationOccurred("warning");
+      showMsg("Urutan di-reset");
+    };
+  </script>
+</body>
+</html>
