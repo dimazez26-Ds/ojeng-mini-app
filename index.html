@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>OJENG // Cyber HUD</title>
+  <title>OJENG // Command HUD</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #030610;
-      --panel: rgba(9, 18, 39, 0.86);
-      --border: rgba(34, 211, 238, 0.32);
+      --panel: rgba(9, 18, 39, 0.88);
+      --border: rgba(34, 211, 238, 0.34);
       --text: #e2e8f0;
       --muted: #7dd3fc;
       --cyan: #22d3ee;
@@ -17,6 +17,7 @@
       --violet: #a855f7;
       --neon: #34d399;
       --rose: #fb7185;
+      --amber: #fbbf24;
       --tg-top-pad: 56px;
     }
 
@@ -28,13 +29,13 @@
     html, body {
       margin: 0; padding: 0; min-height: 100dvh; width: 100%;
       background:
-        radial-gradient(circle at 10% 6%, rgba(34, 211, 238, 0.25), transparent 42%),
-        radial-gradient(circle at 92% 14%, rgba(168, 85, 247, 0.24), transparent 44%),
-        radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.22), transparent 52%),
-        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 8% 4%, rgba(34, 211, 238, 0.28), transparent 42%),
+        radial-gradient(circle at 92% 12%, rgba(168, 85, 247, 0.26), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.22), transparent 55%),
+        linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
         var(--bg);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px, 22px 22px, 100% 100%;
       color: var(--text);
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
@@ -53,9 +54,15 @@
     }
 
     .panel {
-      position: relative; background: var(--panel); backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
-      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.12), 0 20px 46px rgba(0, 0, 0, 0.55); overflow: hidden;
+      position: relative; background: var(--panel); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 16px;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.14), 0 22px 50px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .panel.locked-panel {
+      border-color: rgba(251, 113, 133, 0.45);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.14), 0 22px 50px rgba(0, 0, 0, 0.65);
     }
 
     .panel::before {
@@ -65,20 +72,24 @@
     }
 
     .panel::after {
-      content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 14px;
+      content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 15px;
       background:
-        linear-gradient(to right, var(--cyan) 2px, transparent 2px) 0 0 / 14px 2px no-repeat,
-        linear-gradient(to bottom, var(--cyan) 2px, transparent 2px) 0 0 / 2px 14px no-repeat,
-        linear-gradient(to left, var(--violet) 2px, transparent 2px) 100% 100% / 14px 2px no-repeat,
-        linear-gradient(to top, var(--violet) 2px, transparent 2px) 100% 100% / 2px 14px no-repeat;
-      opacity: 0.65;
+        linear-gradient(to right, var(--cyan) 2px, transparent 2px) 0 0 / 15px 2px no-repeat,
+        linear-gradient(to bottom, var(--cyan) 2px, transparent 2px) 0 0 / 2px 15px no-repeat,
+        linear-gradient(to left, var(--violet) 2px, transparent 2px) 100% 100% / 15px 2px no-repeat,
+        linear-gradient(to top, var(--violet) 2px, transparent 2px) 100% 100% / 2px 15px no-repeat;
+      opacity: 0.7;
     }
 
     @keyframes scan { 0% { left: -45%; } 100% { left: 115%; } }
 
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand-tag {
+      display: inline-block; font-size: 0.62rem; font-weight: 900; letter-spacing: 1.4px;
+      color: var(--violet); text-transform: uppercase; margin-bottom: 3px;
+    }
     .title {
-      font-size: 1.1rem; font-weight: 900; letter-spacing: 0.7px;
+      font-size: 1.12rem; font-weight: 900; letter-spacing: 0.7px;
       background: linear-gradient(90deg, #ffffff, var(--cyan), #d8b4fe);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
@@ -89,24 +100,43 @@
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
       font-size: 0.68rem; font-weight: 900; letter-spacing: 0.8px; white-space: nowrap;
       background: rgba(52, 211, 153, 0.14); color: var(--neon); border: 1px solid rgba(52, 211, 153, 0.45);
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.2);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.22);
+    }
+    .pill.locked {
+      background: rgba(251, 113, 133, 0.18); color: var(--rose); border-color: rgba(251, 113, 133, 0.5);
+      box-shadow: 0 0 18px rgba(251, 113, 133, 0.24);
     }
 
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; animation: pulse 1.6s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .stat {
-      background: linear-gradient(160deg, rgba(8, 16, 36, 0.92), rgba(4, 7, 17, 0.88));
-      border: 1px solid rgba(34, 211, 238, 0.24); border-radius: 14px; padding: 12px;
+      background: linear-gradient(165deg, rgba(10, 20, 44, 0.94), rgba(4, 7, 17, 0.9));
+      border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 14px; padding: 11px;
     }
-    .stat small { display: block; font-size: 0.64rem; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
-    .stat strong { display: block; margin-top: 5px; font-size: 1rem; color: #f8fafc; }
+    .stat small { display: block; font-size: 0.6rem; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
+    .stat strong { display: block; margin-top: 5px; font-size: 0.95rem; color: #f8fafc; }
+
+    .meter-wrap { margin-top: 10px; }
+    .meter-head {
+      display: flex; justify-content: space-between; font-size: 0.64rem; color: #94a3b8; margin-bottom: 5px;
+    }
+    .meter {
+      height: 6px; width: 100%; border-radius: 999px; overflow: hidden;
+      background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(34, 211, 238, 0.2);
+    }
+    .meter > i {
+      display: block; height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.35s ease;
+    }
+    .meter.danger > i { background: linear-gradient(90deg, var(--rose), var(--amber)); }
 
     .telemetry {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px;
       padding: 8px 12px; border-radius: 12px;
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.08), rgba(168, 85, 247, 0.08));
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.09), rgba(168, 85, 247, 0.09));
       border: 1px dashed rgba(34, 211, 238, 0.28); font-size: 0.68rem; color: #bae6fd;
     }
 
@@ -120,54 +150,60 @@
 
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .head-title { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.9px; text-transform: uppercase; color: var(--cyan); }
+    .head-badges { display: flex; gap: 6px; align-items: center; }
+    .chip-range {
+      font-size: 0.64rem; font-weight: 800; color: #e2e8f0;
+      background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.42);
+      padding: 3px 8px; border-radius: 999px;
+    }
     .badge { font-size: 0.68rem; font-weight: 900; color: #04101d; background: linear-gradient(90deg, var(--cyan), #c4b5fd); padding: 3px 10px; border-radius: 999px; }
 
     .row { display: flex; gap: 8px; }
     input {
       flex: 1; min-width: 0; padding: 12px 14px; border-radius: 13px;
-      border: 1px solid rgba(34, 211, 238, 0.4); background: rgba(3, 6, 16, 0.94); color: #f8fafc; font-size: 0.94rem; outline: none;
+      border: 1px solid rgba(34, 211, 238, 0.4); background: rgba(3, 6, 16, 0.95); color: #f8fafc; font-size: 0.94rem; outline: none;
     }
     input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2), 0 0 18px rgba(168, 85, 247, 0.18); }
+    input:disabled { opacity: 0.42; cursor: not-allowed; border-color: rgba(251, 113, 133, 0.35); }
 
     button {
       padding: 12px 14px; border: none; border-radius: 13px; font-weight: 900; font-size: 0.8rem;
       letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-set { background: linear-gradient(135deg, var(--cyan), var(--blue), var(--violet)); color: #04101d; box-shadow: 0 0 20px rgba(34, 211, 238, 0.35); }
-    .btn-reset { background: rgba(251, 113, 133, 0.14); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.45); }
+    .btn-reset { background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.45); }
 
     .list-panel { flex: 1; display: flex; flex-direction: column; }
     .items { display: flex; flex-direction: column; gap: 8px; }
 
     .item {
       display: flex; justify-content: space-between; align-items: center;
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.08), rgba(4, 7, 17, 0.9) 45%, rgba(168, 85, 247, 0.08));
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.09), rgba(4, 7, 17, 0.92) 48%, rgba(168, 85, 247, 0.09));
       border: 1px solid rgba(148, 163, 184, 0.22); border-left: 3px solid var(--cyan);
       border-radius: 14px; padding: 12px 14px;
     }
+    .item-left { display: flex; align-items: center; gap: 8px; }
+    .idx-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); }
     .item-meta { font-size: 0.78rem; color: #94a3b8; }
-    .item-val { font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 0 14px rgba(34, 211, 238, 0.36); }
+    .item-val { font-size: 1.12rem; font-weight: 900; color: #fff; text-shadow: 0 0 14px rgba(34, 211, 238, 0.38); }
     .empty { text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 0.8rem; border: 1px dashed rgba(34, 211, 238, 0.32); border-radius: 14px; }
     #msg { text-align: center; font-size: 0.78rem; font-weight: 800; margin-top: 10px; min-height: 18px; color: var(--neon); }
 
-    .kb-sink {
-      position: fixed;
-      top: 0; left: -9999px;
-      width: 1px; height: 1px;
-      opacity: 0; border: 0; padding: 0;
-    }
+    .kb-sink { position: fixed; top: 0; left: -9999px; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; }
   </style>
 </head>
 <body>
   <input id="kbSink" class="kb-sink" tabindex="-1" aria-hidden="true" readonly>
 
   <main class="app">
-    <section class="panel">
+    <section class="panel" id="topPanel">
       <div class="top">
         <div>
+          <span class="brand-tag">OJENG // PRIVATE DECK</span>
           <div class="title" id="userName">OJENG // TERMINAL</div>
           <div class="sub">UID: <strong id="userIdText">-</strong></div>
         </div>
@@ -177,6 +213,15 @@
       <div class="stats">
         <div class="stat"><small>Status</small><strong id="statusText">-</strong></div>
         <div class="stat"><small>Masa Aktif</small><strong id="expiryText">-</strong></div>
+        <div class="stat"><small>Akses</small><strong id="accessText">-</strong></div>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-head">
+          <span>LEASE TELEMETRY</span>
+          <span id="leasePct">0%</span>
+        </div>
+        <div class="meter" id="leaseMeter"><i id="leaseBar"></i></div>
       </div>
 
       <div class="telemetry">
@@ -185,10 +230,13 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="inputPanel">
       <div class="head">
         <span class="head-title">Set by Ojeng</span>
-        <span class="badge" id="countBadge">0 Item</span>
+        <div class="head-badges">
+          <span class="chip-range">1–54</span>
+          <span class="badge" id="countBadge">0 Item</span>
+        </div>
       </div>
       <form class="row" id="seqForm" novalidate>
         <input id="seqInput" type="text" inputmode="text" enterkeyhint="done" placeholder="Angka 1-54 (contoh: 20-21-54)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -212,6 +260,7 @@
 
     const MIN_VAL = 1;
     const MAX_VAL = 54;
+    const LEASE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
     const tg = window.Telegram?.WebApp;
     function applyTgTopPadding() {
@@ -247,11 +296,18 @@
     const activeId = tgUser?.id ? String(tgUser.id) : "";
     const itemsKey = activeId ? `ojeng_items_${activeId}` : "";
 
+    const topPanel = document.getElementById("topPanel");
+    const inputPanel = document.getElementById("inputPanel");
     const userNameEl = document.getElementById("userName");
     const userIdTextEl = document.getElementById("userIdText");
+    const liveBadge = document.getElementById("liveBadge");
     const liveTextEl = document.getElementById("liveText");
     const statusText = document.getElementById("statusText");
     const expiryText = document.getElementById("expiryText");
+    const accessText = document.getElementById("accessText");
+    const leaseMeter = document.getElementById("leaseMeter");
+    const leaseBar = document.getElementById("leaseBar");
+    const leasePct = document.getElementById("leasePct");
     const syncMeta = document.getElementById("syncMeta");
     const countBadge = document.getElementById("countBadge");
     const itemsBox = document.getElementById("itemsBox");
@@ -262,15 +318,82 @@
     const btnSet = document.getElementById("btnSet");
     const btnReset = document.getElementById("btnReset");
 
+    let latestServerData = null;
+    let isSubmitting = false;
+
     if (tgUser) {
       userNameEl.textContent = ([tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "USER") + " // SYS";
     }
     userIdTextEl.textContent = activeId || "Buka lewat Telegram";
 
+    function evaluateAccess(data) {
+      if (!activeId) return { allowed: false, reason: "ID Telegram tidak terdeteksi" };
+      if (!data) return { allowed: false, reason: "Data server kosong" };
+
+      const status = String(data.status ?? "").trim().toLowerCase();
+      if (status !== "active") {
+        return { allowed: false, reason: status ? `Akses diblokir (${data.status})` : "Status tidak aktif" };
+      }
+
+      const exp = Number(data.expiry);
+      if (!Number.isFinite(exp) || exp <= 0 || exp <= Date.now()) {
+        return { allowed: false, reason: "Masa aktif expired atau kosong" };
+      }
+
+      return { allowed: true, reason: "" };
+    }
+
+    function updateLeaseMeter(data, allowed) {
+      const exp = Number(data?.expiry);
+      if (!allowed || !Number.isFinite(exp) || exp <= Date.now()) {
+        leaseBar.style.width = "0%";
+        leasePct.textContent = "0%";
+        leaseMeter.classList.add("danger");
+        return;
+      }
+      const rem = exp - Date.now();
+      const pct = Math.max(4, Math.min(100, Math.round((rem / LEASE_WINDOW_MS) * 100)));
+      leaseBar.style.width = `${pct}%`;
+      leasePct.textContent = `${pct}%`;
+      leaseMeter.classList.remove("danger");
+    }
+
+    function syncControlsState() {
+      const { allowed, reason } = evaluateAccess(latestServerData);
+      const disabled = !allowed || isSubmitting;
+      seqInput.disabled = disabled;
+      btnSet.disabled = disabled;
+      btnReset.disabled = disabled;
+
+      accessText.textContent = allowed ? "OPEN" : "LOCKED";
+      accessText.style.color = allowed ? "var(--neon)" : "var(--rose)";
+      updateLeaseMeter(latestServerData, allowed);
+
+      if (!allowed) {
+        dismissKeyboard();
+        topPanel.classList.add("locked-panel");
+        inputPanel.classList.add("locked-panel");
+        liveBadge.classList.add("locked");
+        seqInput.placeholder = "Terkunci (expired / killed)";
+        if (!isSubmitting && msgEl.textContent === "") {
+          msgEl.style.color = "#fb7185";
+          msgEl.textContent = reason;
+        }
+      } else {
+        topPanel.classList.remove("locked-panel");
+        inputPanel.classList.remove("locked-panel");
+        liveBadge.classList.remove("locked");
+        seqInput.placeholder = "Angka 1-54 (contoh: 20-21-54)";
+        if (msgEl.style.color === "rgb(251, 113, 133)" && msgEl.textContent.includes("Akses diblokir")) {
+          msgEl.textContent = "";
+        }
+      }
+    }
+
     function formatExpiry(exp) {
-      if (!exp) return "-";
+      if (exp === null || exp === undefined || exp === "") return "-";
       const ms = Number(exp);
-      if (Number.isNaN(ms)) return "-";
+      if (!Number.isFinite(ms) || ms <= 0) return "-";
       const diffDays = Math.ceil((ms - Date.now()) / (24 * 60 * 60 * 1000));
       return diffDays <= 0 ? "Expired" : `${diffDays} hari`;
     }
@@ -278,7 +401,7 @@
     function showMsg(text, isErr = false) {
       msgEl.style.color = isErr ? "#fb7185" : "#34d399";
       msgEl.textContent = text;
-      setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 2600);
+      setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 2800);
     }
 
     function dismissKeyboard() {
@@ -286,13 +409,8 @@
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
       }
-      try {
-        kbSink.focus({ preventScroll: true });
-        kbSink.blur();
-      } catch {}
-      try {
-        tg?.WebView?.postEvent?.("web_app_hide_keyboard");
-      } catch {}
+      try { kbSink.focus({ preventScroll: true }); kbSink.blur(); } catch {}
+      try { tg?.WebView?.postEvent?.("web_app_hide_keyboard"); } catch {}
       setTimeout(() => {
         seqInput.blur();
         if (document.activeElement && typeof document.activeElement.blur === "function") {
@@ -303,18 +421,12 @@
 
     function parseSequence(rawText) {
       const tokens = rawText.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!tokens.length) {
-        return { error: `Isi angka ${MIN_VAL}-${MAX_VAL} (contoh: 20-21-54)` };
-      }
+      if (!tokens.length) return { error: `Isi angka ${MIN_VAL}-${MAX_VAL} (contoh: 20-21-54)` };
       const values = [];
       for (const token of tokens) {
-        if (!/^\d+$/.test(token)) {
-          return { error: `"${token}" bukan angka valid (${MIN_VAL}-${MAX_VAL})` };
-        }
+        if (!/^\d+$/.test(token)) return { error: `"${token}" bukan angka valid (${MIN_VAL}-${MAX_VAL})` };
         const num = Number(token);
-        if (num < MIN_VAL || num > MAX_VAL) {
-          return { error: `Angka ${num} di luar batas ${MIN_VAL}-${MAX_VAL}` };
-        }
+        if (num < MIN_VAL || num > MAX_VAL) return { error: `Angka ${num} di luar batas ${MIN_VAL}-${MAX_VAL}` };
         values.push(String(num));
       }
       return { values };
@@ -340,7 +452,10 @@
       itemsBox.innerHTML = list.length
         ? list.map((val, idx) => `
             <div class="item">
-              <span class="item-meta">Set #${idx + 1}</span>
+              <div class="item-left">
+                <i class="idx-dot"></i>
+                <span class="item-meta">Set #${idx + 1}</span>
+              </div>
               <strong class="item-val">${val}</strong>
             </div>
           `).join("")
@@ -350,6 +465,9 @@
     async function replaceFirebaseNumbers(parts) {
       const snap = await get(ref(db, activeId));
       const existing = snap.val() || {};
+      const access = evaluateAccess(existing);
+      if (!access.allowed) throw new Error("ACCESS_DENIED");
+
       const payload = { current_step: 1, last_update: Date.now() };
       Object.keys(existing).forEach((k) => {
         if (/^\d+$/.test(k)) payload[k] = null;
@@ -362,12 +480,15 @@
 
     if (!activeId) {
       liveTextEl.textContent = "NO ID";
+      syncControlsState();
       itemsBox.innerHTML = `<div class="empty">ID Telegram tidak terdeteksi. Buka Mini App dari tombol bot.</div>`;
     } else {
       renderItems();
+      syncControlsState();
       liveTextEl.textContent = "SYNC";
       onValue(ref(db, activeId), (snap) => {
         const data = snap.val();
+        latestServerData = data;
         const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
         syncMeta.textContent = `SET BY OJENG · ${now}`;
 
@@ -375,16 +496,23 @@
           liveTextEl.textContent = "KOSONG";
           statusText.textContent = "-";
           expiryText.textContent = "-";
+          syncControlsState();
           return;
         }
         liveTextEl.textContent = "LIVE";
         statusText.textContent = data.status ?? "-";
         expiryText.textContent = formatExpiry(data.expiry);
+        syncControlsState();
       });
     }
 
     async function handleSet() {
-      if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
+      const access = evaluateAccess(latestServerData);
+      if (!access.allowed) {
+        dismissKeyboard();
+        return showMsg(access.reason, true);
+      }
+
       const rawText = seqInput.value;
       const parsed = parseSequence(rawText);
       if (parsed.error) return showMsg(parsed.error, true);
@@ -393,18 +521,24 @@
       seqInput.value = "";
       dismissKeyboard();
 
-      btnSet.disabled = true;
+      isSubmitting = true;
+      syncControlsState();
       try {
         await replaceFirebaseNumbers(parts);
         saveItems(parts);
         renderItems();
         tg?.HapticFeedback?.notificationOccurred("success");
         showMsg(`Tersimpan (${parts.length} item)`);
-      } catch {
-        seqInput.value = rawText;
-        showMsg("Gagal menyimpan ke Firebase", true);
+      } catch (err) {
+        if (err?.message === "ACCESS_DENIED") {
+          showMsg("Akses diblokir: status killed atau masa aktif expired", true);
+        } else {
+          seqInput.value = rawText;
+          showMsg("Gagal menyimpan ke Firebase (cek rules/koneksi)", true);
+        }
       } finally {
-        btnSet.disabled = false;
+        isSubmitting = false;
+        syncControlsState();
       }
     }
 
@@ -421,21 +555,32 @@
     });
 
     btnReset.onclick = async () => {
-      if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
+      const access = evaluateAccess(latestServerData);
+      if (!access.allowed) {
+        dismissKeyboard();
+        return showMsg(access.reason, true);
+      }
+
       seqInput.value = "";
       dismissKeyboard();
 
-      btnReset.disabled = true;
+      isSubmitting = true;
+      syncControlsState();
       try {
         await replaceFirebaseNumbers([]);
         saveItems([]);
         renderItems();
         tg?.HapticFeedback?.notificationOccurred("warning");
         showMsg("Daftar & input di-reset");
-      } catch {
-        showMsg("Gagal reset Firebase", true);
+      } catch (err) {
+        if (err?.message === "ACCESS_DENIED") {
+          showMsg("Akses diblokir: status killed atau masa aktif expired", true);
+        } else {
+          showMsg("Gagal reset Firebase", true);
+        }
       } finally {
-        btnReset.disabled = false;
+        isSubmitting = false;
+        syncControlsState();
       }
     };
   </script>
