@@ -2,97 +2,325 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>OJENG Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 14px;
-      background: var(--tg-theme-bg-color, #0b1120);
-      color: var(--tg-theme-text-color, #f8fafc);
+    :root {
+      --bg: #070b14;
+      --card: rgba(17, 26, 46, 0.88);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --ok: #4ade80;
+      --danger: #f43f5e;
     }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 90% 15%, rgba(34, 211, 238, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .card {
-      background: var(--tg-theme-secondary-bg-color, #1e293b);
-      border-radius: 16px; padding: 16px; margin-bottom: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .title { font-size: 1.05rem; font-weight: 800; }
-    .sub { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
     .pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
-      background: rgba(74, 222, 128, 0.15); color: #4ade80; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: rgba(74, 222, 128, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(74, 222, 128, 0.28);
+      white-space: nowrap;
     }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
     .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
     }
+
     .stat {
-      background: rgba(15, 23, 42, 0.55); border-radius: 12px; padding: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 11px 10px;
     }
-    .stat small { display: block; color: #94a3b8; font-size: 0.7rem; }
-    .stat strong { font-size: 0.9rem; }
-    .row { display: flex; gap: 8px; margin-top: 10px; }
+
+    .stat small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .count-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
     input {
-      flex: 1; padding: 11px 12px; border-radius: 10px;
-      border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.95rem;
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(7, 11, 20, 0.85);
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.15s ease;
     }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
     button {
-      padding: 11px 14px; border: none; border-radius: 10px;
-      font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn-set { background: #38bdf8; color: #0b1120; }
-    .btn-reset { background: #ef4444; color: #fff; }
-    .steps { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-set {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #05111d;
+    }
+
+    .btn-reset {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .steps-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     .step {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #0f172a; border: 1.5px solid #334155; border-radius: 12px; padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
     }
-    .step.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+
+    .step.active {
+      border-color: var(--accent);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(34, 211, 238, 0.06));
+    }
+
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
     .tag {
-      background: #38bdf8; color: #0b1120; font-size: 0.65rem; font-weight: 800;
-      padding: 2px 6px; border-radius: 5px; margin-left: 6px;
+      background: var(--accent);
+      color: #05111d;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
     }
-    #msg { text-align: center; font-size: 0.82rem; margin-top: 10px; min-height: 18px; color: #4ade80; }
+
+    .step-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+    }
+
+    #msg {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 10px;
+      min-height: 18px;
+      color: var(--ok);
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top">
-      <div>
-        <div class="title" id="userName">OJENG Mini App</div>
-        <div class="sub">ID Telegram: <strong id="userIdText">-</strong></div>
+  <main class="app">
+    <section class="card">
+      <div class="top">
+        <div>
+          <div class="title" id="userName">OJENG Mini App</div>
+          <div class="sub">ID Telegram: <strong id="userIdText">-</strong></div>
+        </div>
+        <span class="pill" id="liveBadge"><span class="dot"></span><span id="liveText">SYNC</span></span>
       </div>
-      <span class="pill" id="liveBadge">SYNC...</span>
-    </div>
 
-    <div class="stats">
-      <div class="stat"><small>Status</small><strong id="statusText">-</strong></div>
-      <div class="stat"><small>Current Step</small><strong id="stepText">-</strong></div>
-      <div class="stat"><small>Masa Aktif</small><strong id="expiryText">-</strong></div>
-    </div>
-  </div>
+      <div class="stats">
+        <div class="stat"><small>Status</small><strong id="statusText">-</strong></div>
+        <div class="stat"><small>Current Step</small><strong id="stepText">-</strong></div>
+        <div class="stat"><small>Masa Aktif</small><strong id="expiryText">-</strong></div>
+      </div>
+    </section>
 
-  <div class="card">
-    <div class="sub" style="margin-top:0;">Atur Urutan Angka (contoh: 30-34-33)</div>
-    <div class="row">
-      <input id="seqInput" placeholder="Contoh: 30-34-33">
-      <button class="btn-set" id="btnSet">Set</button>
-      <button class="btn-reset" id="btnReset">Reset</button>
-    </div>
-    <div class="steps" id="stepsBox"></div>
-    <div id="msg"></div>
-  </div>
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title">Atur Urutan Angka</span>
+        <span class="count-badge" id="countBadge">0 Step</span>
+      </div>
+      <div class="row">
+        <input id="seqInput" placeholder="Contoh: 27-29 atau 30-34-33" autocomplete="off">
+        <button class="btn-set" id="btnSet">Set</button>
+        <button class="btn-reset" id="btnReset">Reset</button>
+      </div>
+      <div id="msg"></div>
+    </section>
+
+    <section class="card steps-card">
+      <div class="section-head">
+        <span class="section-title">Daftar Step Aktif</span>
+        <span class="sub" style="margin:0;">Hanya dari aksi web</span>
+      </div>
+      <div class="steps" id="stepsBox"></div>
+    </section>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
+      if (typeof tg.requestFullscreen === "function") {
+        try { tg.requestFullscreen(); } catch {}
+      }
+      try {
+        tg.setHeaderColor("#070b14");
+        tg.setBackgroundColor("#070b14");
+      } catch {}
     }
 
     const app = initializeApp({
@@ -102,16 +330,20 @@
 
     const tgUser = tg?.initDataUnsafe?.user;
     const activeId = tgUser?.id ? String(tgUser.id) : "";
-    let numKeys = [];
+    const storageKey = activeId ? `ojeng_local_steps_${activeId}` : "";
+    let currentStep = 1;
 
     const userNameEl = document.getElementById("userName");
     const userIdTextEl = document.getElementById("userIdText");
-    const liveBadge = document.getElementById("liveBadge");
+    const liveTextEl = document.getElementById("liveText");
     const statusText = document.getElementById("statusText");
     const stepText = document.getElementById("stepText");
     const expiryText = document.getElementById("expiryText");
+    const countBadge = document.getElementById("countBadge");
     const stepsBox = document.getElementById("stepsBox");
     const msgEl = document.getElementById("msg");
+    const btnSet = document.getElementById("btnSet");
+    const btnReset = document.getElementById("btnReset");
 
     if (tgUser) {
       userNameEl.textContent = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "User Telegram";
@@ -127,67 +359,126 @@
     }
 
     function showMsg(text, isErr = false) {
-      msgEl.style.color = isErr ? "#f87171" : "#4ade80";
+      msgEl.style.color = isErr ? "#fda4af" : "#4ade80";
       msgEl.textContent = text;
       setTimeout(() => { if (msgEl.textContent === text) msgEl.textContent = ""; }, 2600);
     }
 
+    function loadLocalSteps() {
+      if (!storageKey) return [];
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalSteps(arr) {
+      if (!storageKey) return;
+      localStorage.setItem(storageKey, JSON.stringify(arr));
+    }
+
+    function renderLocalSteps() {
+      const list = loadLocalSteps();
+      countBadge.textContent = `${list.length} Step`;
+
+      stepsBox.innerHTML = list.length
+        ? list.map((val, idx) => {
+            const stepNum = idx + 1;
+            const isActive = stepNum === currentStep;
+            return `
+              <div class="step ${isActive ? "active" : ""}">
+                <div class="step-left">
+                  <span>Step ${stepNum}</span>
+                  ${isActive ? '<span class="tag">NEXT</span>' : ""}
+                </div>
+                <strong class="step-val">${val}</strong>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty">Belum ada urutan yang diatur dari web.</div>`;
+    }
+
+    async function replaceFirebaseSteps(parts) {
+      const snap = await get(ref(db, activeId));
+      const existing = snap.val() || {};
+      const payload = { current_step: 1, last_update: Date.now() };
+
+      // Hapus semua key angka lama (termasuk step berlebih seperti 3, 4, dst.)
+      Object.keys(existing).forEach((k) => {
+        if (/^\d+$/.test(k)) payload[k] = null;
+      });
+
+      // Tulis ulang hanya sesuai jumlah input baru
+      parts.forEach((v, i) => {
+        payload[String(i + 1)] = String(v);
+      });
+
+      await update(ref(db, activeId), payload);
+    }
+
     if (!activeId) {
-      liveBadge.textContent = "NO ID";
-      stepsBox.innerHTML = `<div class="sub">ID Telegram tidak terdeteksi. Buka Mini App dari tombol bot.</div>`;
+      liveTextEl.textContent = "NO ID";
+      stepsBox.innerHTML = `<div class="empty">ID Telegram tidak terdeteksi. Buka Mini App dari tombol bot.</div>`;
     } else {
-      liveBadge.textContent = "SYNC...";
+      renderLocalSteps();
+      liveTextEl.textContent = "SYNC";
       onValue(ref(db, activeId), (snap) => {
         const data = snap.val();
         if (!data) {
-          liveBadge.textContent = "KOSONG";
+          liveTextEl.textContent = "KOSONG";
           statusText.textContent = "-";
           stepText.textContent = "-";
           expiryText.textContent = "-";
-          stepsBox.innerHTML = `<div class="sub">ID belum terdaftar atau masa aktif belum diaktifkan admin.</div>`;
           return;
         }
-
-        liveBadge.textContent = "● LIVE";
+        liveTextEl.textContent = "LIVE";
         statusText.textContent = data.status ?? "-";
-        const cur = Number(data.current_step ?? 1);
-        stepText.textContent = cur;
+        currentStep = Number(data.current_step ?? 1);
+        stepText.textContent = currentStep;
         expiryText.textContent = formatExpiry(data.expiry);
-
-        numKeys = Object.keys(data).filter(k => /^\d+$/.test(k));
-        const sorted = [...numKeys].sort((a, b) => Number(a) - Number(b));
-
-        stepsBox.innerHTML = sorted.length
-          ? sorted.map(k => `
-              <div class="step ${Number(k) === cur ? "active" : ""}">
-                <span>Step ${k}${Number(k) === cur ? '<span class="tag">NEXT</span>' : ""}</span>
-                <strong>${data[k]}</strong>
-              </div>
-            `).join("")
-          : `<div class="sub">Urutan kosong.</div>`;
+        renderLocalSteps();
       });
     }
 
-    document.getElementById("btnSet").onclick = async () => {
+    btnSet.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
       const parts = document.getElementById("seqInput").value.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!parts.length) return showMsg("Isi contoh: 30-34-33", true);
+      if (!parts.length) return showMsg("Isi contoh: 27-29", true);
 
-      const updates = { current_step: 1, last_update: Date.now() };
-      parts.forEach((v, i) => { updates[String(i + 1)] = String(v); });
-      await update(ref(db, activeId), updates);
-      tg?.HapticFeedback?.notificationOccurred("success");
-      showMsg("Urutan tersimpan");
+      btnSet.disabled = true;
+      try {
+        await replaceFirebaseSteps(parts);
+        saveLocalSteps(parts.map(String));
+        currentStep = 1;
+        renderLocalSteps();
+        tg?.HapticFeedback?.notificationOccurred("success");
+        showMsg(`Tersimpan (${parts.length} step)`);
+      } catch {
+        showMsg("Gagal menyimpan ke Firebase", true);
+      } finally {
+        btnSet.disabled = false;
+      }
     };
 
-    document.getElementById("btnReset").onclick = async () => {
+    btnReset.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
-      for (const k of numKeys) {
-        await remove(ref(db, `${activeId}/${k}`));
+
+      btnReset.disabled = true;
+      try {
+        await replaceFirebaseSteps([]);
+        saveLocalSteps([]);
+        currentStep = 1;
+        renderLocalSteps();
+        tg?.HapticFeedback?.notificationOccurred("warning");
+        showMsg("Urutan di-reset");
+      } catch {
+        showMsg("Gagal reset Firebase", true);
+      } finally {
+        btnReset.disabled = false;
       }
-      await update(ref(db, activeId), { current_step: 1, last_update: Date.now() });
-      tg?.HapticFeedback?.notificationOccurred("warning");
-      showMsg("Urutan di-reset");
     };
   </script>
 </body>
