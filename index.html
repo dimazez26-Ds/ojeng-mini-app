@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>OJENG // Cyber Mini App</title>
+  <title>OJENG // Cyber HUD</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #050811;
-      --panel: rgba(10, 18, 36, 0.86);
-      --border: rgba(56, 189, 248, 0.28);
+      --bg: #040711;
+      --panel: rgba(9, 17, 36, 0.88);
+      --border: rgba(34, 211, 238, 0.28);
       --text: #e2e8f0;
       --muted: #7dd3fc;
       --cyan: #22d3ee;
       --blue: #3b82f6;
+      --violet: #a855f7;
       --neon: #34d399;
+      --amber: #fbbf24;
       --rose: #fb7185;
-      --tg-top-pad: 54px;
+      --tg-top-pad: 56px;
     }
 
-    * { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    * {
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
 
     html, body {
       margin: 0;
@@ -27,12 +32,13 @@
       min-height: 100dvh;
       width: 100%;
       background:
-        linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-        radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.22), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(59, 130, 246, 0.2), transparent 45%),
+        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.22), transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.18), transparent 50%),
+        linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
         var(--bg);
-      background-size: 26px 26px, 26px 26px, 100% 100%, 100% 100%, 100% 100%;
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px, 100% 100%;
       color: var(--text);
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
@@ -45,8 +51,8 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0) 0px,
-        rgba(255, 255, 255, 0) 2px,
+        transparent 0px,
+        transparent 2px,
         rgba(34, 211, 238, 0.025) 3px,
         rgba(34, 211, 238, 0.025) 4px
       );
@@ -58,7 +64,7 @@
       z-index: 2;
       min-height: 100dvh;
       width: 100%;
-      max-width: 700px;
+      max-width: 720px;
       margin: 0 auto;
       padding: calc(max(16px, env(safe-area-inset-top)) + var(--tg-top-pad)) 14px max(24px, env(safe-area-inset-bottom));
       display: flex;
@@ -73,17 +79,35 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 16px 38px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 18px 42px rgba(0, 0, 0, 0.5);
       overflow: hidden;
     }
 
     .panel::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--cyan), var(--blue), transparent);
-      opacity: 0.85;
+      top: 0; left: -40%; width: 40%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
+      animation: scan 4.5s linear infinite;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      pointer-events: none;
+      border-radius: 12px;
+      background:
+        linear-gradient(to right, var(--cyan) 2px, transparent 2px) 0 0 / 12px 2px no-repeat,
+        linear-gradient(to bottom, var(--cyan) 2px, transparent 2px) 0 0 / 2px 12px no-repeat,
+        linear-gradient(to left, var(--violet) 2px, transparent 2px) 100% 100% / 12px 2px no-repeat,
+        linear-gradient(to top, var(--violet) 2px, transparent 2px) 100% 100% / 2px 12px no-repeat;
+      opacity: 0.55;
+    }
+
+    @keyframes scan {
+      0% { left: -45%; }
+      100% { left: 115%; }
     }
 
     .top {
@@ -95,34 +119,56 @@
 
     .title {
       font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
       color: #f8fafc;
-      text-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
     }
 
     .sub {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: #94a3b8;
       margin-top: 4px;
     }
 
     .sub strong { color: var(--cyan); }
 
-    .pill {
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill, .mode-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+    }
+
+    .pill {
       background: rgba(52, 211, 153, 0.14);
       color: var(--neon);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
-      white-space: nowrap;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .mode-pill.armed {
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.48);
+    }
+
+    .mode-pill.frozen {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(251, 191, 36, 0.45);
     }
 
     .dot {
@@ -145,15 +191,15 @@
     }
 
     .stat {
-      background: rgba(5, 8, 17, 0.78);
-      border: 1px solid rgba(56, 189, 248, 0.2);
+      background: rgba(4, 7, 17, 0.82);
+      border: 1px solid rgba(34, 211, 238, 0.22);
       border-radius: 13px;
       padding: 11px 10px;
     }
 
     .stat small {
       display: block;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       color: var(--muted);
       letter-spacing: 0.8px;
       text-transform: uppercase;
@@ -166,6 +212,45 @@
       color: #f8fafc;
     }
 
+    .telemetry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(34, 211, 238, 0.06);
+      border: 1px dashed rgba(34, 211, 238, 0.26);
+      font-size: 0.68rem;
+      color: #bae6fd;
+    }
+
+    .bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .bars i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--cyan);
+      animation: eq 1.2s ease-in-out infinite;
+    }
+
+    .bars i:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .bars i:nth-child(2) { height: 9px; animation-delay: 0.2s; }
+    .bars i:nth-child(3) { height: 12px; animation-delay: 0.4s; }
+    .bars i:nth-child(4) { height: 7px; animation-delay: 0.6s; }
+
+    @keyframes eq {
+      0%, 100% { opacity: 0.35; transform: scaleY(0.7); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
     .head {
       display: flex;
       justify-content: space-between;
@@ -175,21 +260,20 @@
     }
 
     .head-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      letter-spacing: 0.9px;
       text-transform: uppercase;
       color: var(--cyan);
     }
 
     .badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #061322;
-      background: linear-gradient(90deg, var(--cyan), #67e8f9);
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #04101d;
+      background: linear-gradient(90deg, var(--cyan), #a5f3fc);
       padding: 3px 10px;
       border-radius: 999px;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
     }
 
     .row { display: flex; gap: 8px; }
@@ -199,8 +283,8 @@
       min-width: 0;
       padding: 12px 13px;
       border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(5, 8, 17, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      background: rgba(4, 7, 17, 0.92);
       color: #f8fafc;
       font-size: 0.92rem;
       outline: none;
@@ -208,16 +292,16 @@
 
     input:focus {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
     }
 
     button {
       padding: 12px 14px;
       border: none;
       border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      letter-spacing: 0.5px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
       cursor: pointer;
       white-space: nowrap;
@@ -229,13 +313,13 @@
     .btn-set {
       background: linear-gradient(135deg, var(--cyan), var(--blue));
       color: #04101d;
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.3);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
     }
 
     .btn-reset {
       background: rgba(251, 113, 133, 0.14);
       color: var(--rose);
-      border: 1px solid rgba(251, 113, 133, 0.4);
+      border: 1px solid rgba(251, 113, 133, 0.42);
     }
 
     .steps-panel { flex: 1; display: flex; flex-direction: column; }
@@ -245,24 +329,24 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(5, 8, 17, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-left: 3px solid rgba(56, 189, 248, 0.45);
+      background: rgba(4, 7, 17, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-left: 3px solid rgba(34, 211, 238, 0.45);
       border-radius: 13px;
       padding: 12px 14px;
     }
 
     .step.active {
-      border-color: rgba(34, 211, 238, 0.65);
+      border-color: rgba(34, 211, 238, 0.72);
       border-left: 4px solid var(--cyan);
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.06));
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.08));
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.16);
     }
 
     .step-left { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: #cbd5e1; }
 
     .tag {
-      background: var(--cyan);
+      background: linear-gradient(90deg, var(--cyan), #67e8f9);
       color: #04101d;
       font-size: 0.62rem;
       font-weight: 900;
@@ -271,21 +355,26 @@
       letter-spacing: 0.6px;
     }
 
-    .step-val { font-size: 1.08rem; font-weight: 900; color: #fff; text-shadow: 0 0 10px rgba(34, 211, 238, 0.28); }
+    .step-val {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.32);
+    }
 
     .empty {
       text-align: center;
       padding: 24px 12px;
       color: #94a3b8;
       font-size: 0.8rem;
-      border: 1px dashed rgba(56, 189, 248, 0.3);
+      border: 1px dashed rgba(34, 211, 238, 0.32);
       border-radius: 13px;
     }
 
     #msg {
       text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       margin-top: 10px;
       min-height: 18px;
       color: var(--neon);
@@ -300,13 +389,21 @@
           <div class="title" id="userName">OJENG // TERMINAL</div>
           <div class="sub">UID: <strong id="userIdText">-</strong></div>
         </div>
-        <span class="pill" id="liveBadge"><span class="dot"></span><span id="liveText">LOCKED</span></span>
+        <div class="status-group">
+          <span class="mode-pill frozen" id="modePill">STEP: FROZEN</span>
+          <span class="pill" id="liveBadge"><span class="dot"></span><span id="liveText">SYNC</span></span>
+        </div>
       </div>
 
       <div class="stats">
         <div class="stat"><small>Status</small><strong id="statusText">-</strong></div>
         <div class="stat"><small>Current Step</small><strong id="stepText">-</strong></div>
         <div class="stat"><small>Masa Aktif</small><strong id="expiryText">-</strong></div>
+      </div>
+
+      <div class="telemetry">
+        <span id="syncMeta">SYNC: --:--:--</span>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </div>
     </section>
 
@@ -316,7 +413,7 @@
         <span class="badge" id="countBadge">0 Step</span>
       </div>
       <div class="row">
-        <input id="seqInput" placeholder="Contoh: 30-25" autocomplete="off">
+        <input id="seqInput" placeholder="Contoh: 30-28" autocomplete="off">
         <button class="btn-set" id="btnSet">Set</button>
         <button class="btn-reset" id="btnReset">Reset</button>
       </div>
@@ -340,7 +437,7 @@
       const contentTop = tg?.contentSafeAreaInset?.top ?? 0;
       const safeTop = tg?.safeAreaInset?.top ?? 0;
       const extra = Math.max(contentTop - safeTop, 0);
-      const pad = tg?.isFullscreen ? Math.max(extra + 12, 56) : (extra > 0 ? extra + 8 : 16);
+      const pad = tg?.isFullscreen ? Math.max(extra + 14, 58) : (extra > 0 ? extra + 8 : 16);
       document.documentElement.style.setProperty("--tg-top-pad", `${pad}px`);
     }
 
@@ -351,8 +448,8 @@
         try { tg.requestFullscreen(); } catch {}
       }
       try {
-        tg.setHeaderColor("#050811");
-        tg.setBackgroundColor("#050811");
+        tg.setHeaderColor("#040711");
+        tg.setBackgroundColor("#040711");
       } catch {}
       applyTgTopPadding();
       tg.onEvent?.("fullscreenChanged", applyTgTopPadding);
@@ -369,14 +466,17 @@
     const activeId = tgUser?.id ? String(tgUser.id) : "";
     const stepsKey = activeId ? `ojeng_steps_${activeId}` : "";
     const stepIdxKey = activeId ? `ojeng_step_idx_${activeId}` : "";
+    const stepArmedKey = activeId ? `ojeng_step_armed_${activeId}` : "";
     const lastRemoteKey = activeId ? `ojeng_last_remote_step_${activeId}` : "";
 
     const userNameEl = document.getElementById("userName");
     const userIdTextEl = document.getElementById("userIdText");
+    const modePill = document.getElementById("modePill");
     const liveTextEl = document.getElementById("liveText");
     const statusText = document.getElementById("statusText");
     const stepText = document.getElementById("stepText");
     const expiryText = document.getElementById("expiryText");
+    const syncMeta = document.getElementById("syncMeta");
     const countBadge = document.getElementById("countBadge");
     const stepsBox = document.getElementById("stepsBox");
     const msgEl = document.getElementById("msg");
@@ -427,6 +527,16 @@
       localStorage.setItem(stepIdxKey, String(v));
     }
 
+    function isStepArmed() {
+      if (!stepArmedKey) return false;
+      return localStorage.getItem(stepArmedKey) === "1";
+    }
+
+    function setStepArmed(armed) {
+      if (!stepArmedKey) return;
+      localStorage.setItem(stepArmedKey, armed ? "1" : "0");
+    }
+
     function loadLastRemote() {
       if (!lastRemoteKey) return null;
       const raw = localStorage.getItem(lastRemoteKey);
@@ -440,7 +550,14 @@
       localStorage.setItem(lastRemoteKey, String(v));
     }
 
+    function renderModeBadge() {
+      const armed = isStepArmed();
+      modePill.textContent = armed ? "STEP: ARMED" : "STEP: FROZEN";
+      modePill.className = `mode-pill ${armed ? "armed" : "frozen"}`;
+    }
+
     function renderUI() {
+      renderModeBadge();
       const list = loadSteps();
       let cur = loadStepIdx();
       if (list.length) {
@@ -490,6 +607,9 @@
       liveTextEl.textContent = "SYNC";
       onValue(ref(db, activeId), (snap) => {
         const data = snap.val();
+        const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+        syncMeta.textContent = `SYNC: ${now}`;
+
         if (!data) {
           liveTextEl.textContent = "KOSONG";
           statusText.textContent = "-";
@@ -507,11 +627,14 @@
             saveLastRemote(remoteStep);
           } else if (remoteStep !== prevRemote) {
             saveLastRemote(remoteStep);
-            const list = loadSteps();
-            if (list.length > 0) {
-              const nextLocal = (loadStepIdx() % list.length) + 1;
-              saveStepIdx(nextLocal);
-              renderUI();
+            // Hanya maju +1 jika user sudah mengaktifkan lewat tombol SET (ARMED).
+            if (isStepArmed()) {
+              const list = loadSteps();
+              if (list.length > 0) {
+                const nextLocal = (loadStepIdx() % list.length) + 1;
+                saveStepIdx(nextLocal);
+                renderUI();
+              }
             }
           }
         }
@@ -521,7 +644,7 @@
     btnSet.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
       const parts = document.getElementById("seqInput").value.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!parts.length) return showMsg("Isi contoh: 30-25", true);
+      if (!parts.length) return showMsg("Isi contoh: 30-28", true);
 
       btnSet.disabled = true;
       try {
@@ -529,9 +652,10 @@
         saveSteps(parts.map(String));
         saveStepIdx(1);
         saveLastRemote(1);
+        setStepArmed(true);
         renderUI();
         tg?.HapticFeedback?.notificationOccurred("success");
-        showMsg(`Injected (${parts.length} step)`);
+        showMsg(`ARMED (${parts.length} step)`);
       } catch {
         showMsg("Gagal menyimpan ke Firebase", true);
       } finally {
@@ -548,9 +672,10 @@
         saveSteps([]);
         saveStepIdx(1);
         saveLastRemote(1);
+        setStepArmed(false);
         renderUI();
         tg?.HapticFeedback?.notificationOccurred("warning");
-        showMsg("Queue di-reset");
+        showMsg("FROZEN & di-reset");
       } catch {
         showMsg("Gagal reset Firebase", true);
       } finally {
