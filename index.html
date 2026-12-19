@@ -16,6 +16,7 @@
       --blue: #3b82f6;
       --neon: #34d399;
       --rose: #fb7185;
+      --tg-top-pad: 54px;
     }
 
     * { box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
@@ -59,7 +60,7 @@
       width: 100%;
       max-width: 700px;
       margin: 0 auto;
-      padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      padding: calc(max(16px, env(safe-area-inset-top)) + var(--tg-top-pad)) 14px max(24px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -315,7 +316,7 @@
         <span class="badge" id="countBadge">0 Step</span>
       </div>
       <div class="row">
-        <input id="seqInput" placeholder="Contoh: 38-26" autocomplete="off">
+        <input id="seqInput" placeholder="Contoh: 30-25" autocomplete="off">
         <button class="btn-set" id="btnSet">Set</button>
         <button class="btn-reset" id="btnReset">Reset</button>
       </div>
@@ -325,7 +326,6 @@
     <section class="panel steps-panel">
       <div class="head">
         <span class="head-title">Active Queue</span>
-        <span class="sub" style="margin:0;">Local Privacy Mode</span>
       </div>
       <div class="steps" id="stepsBox"></div>
     </section>
@@ -336,6 +336,14 @@
     import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     const tg = window.Telegram?.WebApp;
+    function applyTgTopPadding() {
+      const contentTop = tg?.contentSafeAreaInset?.top ?? 0;
+      const safeTop = tg?.safeAreaInset?.top ?? 0;
+      const extra = Math.max(contentTop - safeTop, 0);
+      const pad = tg?.isFullscreen ? Math.max(extra + 12, 56) : (extra > 0 ? extra + 8 : 16);
+      document.documentElement.style.setProperty("--tg-top-pad", `${pad}px`);
+    }
+
     if (tg) {
       tg.ready();
       tg.expand();
@@ -346,6 +354,10 @@
         tg.setHeaderColor("#050811");
         tg.setBackgroundColor("#050811");
       } catch {}
+      applyTgTopPadding();
+      tg.onEvent?.("fullscreenChanged", applyTgTopPadding);
+      tg.onEvent?.("safeAreaChanged", applyTgTopPadding);
+      tg.onEvent?.("contentSafeAreaChanged", applyTgTopPadding);
     }
 
     const app = initializeApp({
@@ -357,6 +369,7 @@
     const activeId = tgUser?.id ? String(tgUser.id) : "";
     const stepsKey = activeId ? `ojeng_steps_${activeId}` : "";
     const stepIdxKey = activeId ? `ojeng_step_idx_${activeId}` : "";
+    const lastRemoteKey = activeId ? `ojeng_last_remote_step_${activeId}` : "";
 
     const userNameEl = document.getElementById("userName");
     const userIdTextEl = document.getElementById("userIdText");
@@ -414,9 +427,26 @@
       localStorage.setItem(stepIdxKey, String(v));
     }
 
+    function loadLastRemote() {
+      if (!lastRemoteKey) return null;
+      const raw = localStorage.getItem(lastRemoteKey);
+      if (raw === null) return null;
+      const v = Number(raw);
+      return Number.isFinite(v) ? v : null;
+    }
+
+    function saveLastRemote(v) {
+      if (!lastRemoteKey) return;
+      localStorage.setItem(lastRemoteKey, String(v));
+    }
+
     function renderUI() {
       const list = loadSteps();
-      const cur = loadStepIdx();
+      let cur = loadStepIdx();
+      if (list.length) {
+        if (cur > list.length) cur = 1;
+        saveStepIdx(cur);
+      }
       stepText.textContent = list.length ? String(cur) : "-";
       countBadge.textContent = `${list.length} Step`;
 
@@ -469,20 +499,36 @@
         liveTextEl.textContent = "LIVE";
         statusText.textContent = data.status ?? "-";
         expiryText.textContent = formatExpiry(data.expiry);
-        // Sengaja tidak menimpa current_step atau daftar angka dari Firebase agar edit manual tetap rahasia.
+
+        const remoteStep = Number(data.current_step);
+        if (Number.isFinite(remoteStep)) {
+          const prevRemote = loadLastRemote();
+          if (prevRemote === null) {
+            saveLastRemote(remoteStep);
+          } else if (remoteStep !== prevRemote) {
+            saveLastRemote(remoteStep);
+            const list = loadSteps();
+            if (list.length > 0) {
+              const nextLocal = (loadStepIdx() % list.length) + 1;
+              saveStepIdx(nextLocal);
+              renderUI();
+            }
+          }
+        }
       });
     }
 
     btnSet.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
       const parts = document.getElementById("seqInput").value.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!parts.length) return showMsg("Isi contoh: 38-26", true);
+      if (!parts.length) return showMsg("Isi contoh: 30-25", true);
 
       btnSet.disabled = true;
       try {
         await replaceFirebaseSteps(parts);
         saveSteps(parts.map(String));
         saveStepIdx(1);
+        saveLastRemote(1);
         renderUI();
         tg?.HapticFeedback?.notificationOccurred("success");
         showMsg(`Injected (${parts.length} step)`);
@@ -501,6 +547,7 @@
         await replaceFirebaseSteps([]);
         saveSteps([]);
         saveStepIdx(1);
+        saveLastRemote(1);
         renderUI();
         tg?.HapticFeedback?.notificationOccurred("warning");
         showMsg("Queue di-reset");
