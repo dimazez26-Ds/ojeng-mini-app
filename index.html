@@ -7,9 +7,9 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #040711;
-      --panel: rgba(9, 17, 36, 0.88);
-      --border: rgba(34, 211, 238, 0.28);
+      --bg: #030610;
+      --panel: rgba(9, 18, 39, 0.86);
+      --border: rgba(34, 211, 238, 0.32);
       --text: #e2e8f0;
       --muted: #7dd3fc;
       --cyan: #22d3ee;
@@ -28,11 +28,11 @@
     html, body {
       margin: 0; padding: 0; min-height: 100dvh; width: 100%;
       background:
-        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.22), transparent 40%),
-        radial-gradient(circle at 90% 18%, rgba(168, 85, 247, 0.16), transparent 42%),
-        radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.18), transparent 50%),
-        linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+        radial-gradient(circle at 10% 6%, rgba(34, 211, 238, 0.25), transparent 42%),
+        radial-gradient(circle at 92% 14%, rgba(168, 85, 247, 0.24), transparent 44%),
+        radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.22), transparent 52%),
+        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
         var(--bg);
       background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px, 100% 100%;
       color: var(--text);
@@ -53,31 +53,35 @@
     }
 
     .panel {
-      position: relative; background: var(--panel); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 16px;
-      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 18px 42px rgba(0, 0, 0, 0.5); overflow: hidden;
+      position: relative; background: var(--panel); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.12), 0 20px 46px rgba(0, 0, 0, 0.55); overflow: hidden;
     }
 
     .panel::before {
-      content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 2px;
+      content: ""; position: absolute; top: 0; left: -45%; width: 45%; height: 2px;
       background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
-      animation: scan 4.5s linear infinite;
+      animation: scan 4.2s linear infinite;
     }
 
     .panel::after {
-      content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 12px;
+      content: ""; position: absolute; inset: 8px; pointer-events: none; border-radius: 14px;
       background:
-        linear-gradient(to right, var(--cyan) 2px, transparent 2px) 0 0 / 12px 2px no-repeat,
-        linear-gradient(to bottom, var(--cyan) 2px, transparent 2px) 0 0 / 2px 12px no-repeat,
-        linear-gradient(to left, var(--violet) 2px, transparent 2px) 100% 100% / 12px 2px no-repeat,
-        linear-gradient(to top, var(--violet) 2px, transparent 2px) 100% 100% / 2px 12px no-repeat;
-      opacity: 0.55;
+        linear-gradient(to right, var(--cyan) 2px, transparent 2px) 0 0 / 14px 2px no-repeat,
+        linear-gradient(to bottom, var(--cyan) 2px, transparent 2px) 0 0 / 2px 14px no-repeat,
+        linear-gradient(to left, var(--violet) 2px, transparent 2px) 100% 100% / 14px 2px no-repeat,
+        linear-gradient(to top, var(--violet) 2px, transparent 2px) 100% 100% / 2px 14px no-repeat;
+      opacity: 0.65;
     }
 
     @keyframes scan { 0% { left: -45%; } 100% { left: 115%; } }
 
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .title { font-size: 1.08rem; font-weight: 900; letter-spacing: 0.6px; color: #f8fafc; text-shadow: 0 0 14px rgba(34, 211, 238, 0.4); }
+    .title {
+      font-size: 1.1rem; font-weight: 900; letter-spacing: 0.7px;
+      background: linear-gradient(90deg, #ffffff, var(--cyan), #d8b4fe);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
     .sub { font-size: 0.74rem; color: #94a3b8; margin-top: 4px; }
     .sub strong { color: var(--cyan); }
 
@@ -85,24 +89,29 @@
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
       font-size: 0.68rem; font-weight: 900; letter-spacing: 0.8px; white-space: nowrap;
       background: rgba(52, 211, 153, 0.14); color: var(--neon); border: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.2);
     }
 
     .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; animation: pulse 1.6s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
-    .stat { background: rgba(4, 7, 17, 0.82); border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 13px; padding: 12px; }
+    .stat {
+      background: linear-gradient(160deg, rgba(8, 16, 36, 0.92), rgba(4, 7, 17, 0.88));
+      border: 1px solid rgba(34, 211, 238, 0.24); border-radius: 14px; padding: 12px;
+    }
     .stat small { display: block; font-size: 0.64rem; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
     .stat strong { display: block; margin-top: 5px; font-size: 1rem; color: #f8fafc; }
 
     .telemetry {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px;
-      padding: 8px 12px; border-radius: 11px; background: rgba(34, 211, 238, 0.06);
-      border: 1px dashed rgba(34, 211, 238, 0.26); font-size: 0.68rem; color: #bae6fd;
+      padding: 8px 12px; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.08), rgba(168, 85, 247, 0.08));
+      border: 1px dashed rgba(34, 211, 238, 0.28); font-size: 0.68rem; color: #bae6fd;
     }
 
     .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-    .bars i { display: block; width: 3px; border-radius: 2px; background: var(--cyan); animation: eq 1.2s ease-in-out infinite; }
+    .bars i { display: block; width: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--cyan), var(--violet)); animation: eq 1.2s ease-in-out infinite; }
     .bars i:nth-child(1) { height: 5px; }
     .bars i:nth-child(2) { height: 9px; animation-delay: 0.2s; }
     .bars i:nth-child(3) { height: 12px; animation-delay: 0.4s; }
@@ -111,36 +120,37 @@
 
     .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .head-title { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.9px; text-transform: uppercase; color: var(--cyan); }
-    .badge { font-size: 0.68rem; font-weight: 900; color: #04101d; background: linear-gradient(90deg, var(--cyan), #a5f3fc); padding: 3px 10px; border-radius: 999px; }
+    .badge { font-size: 0.68rem; font-weight: 900; color: #04101d; background: linear-gradient(90deg, var(--cyan), #c4b5fd); padding: 3px 10px; border-radius: 999px; }
 
     .row { display: flex; gap: 8px; }
     input {
-      flex: 1; min-width: 0; padding: 12px 13px; border-radius: 12px;
-      border: 1px solid rgba(34, 211, 238, 0.38); background: rgba(4, 7, 17, 0.92); color: #f8fafc; font-size: 0.92rem; outline: none;
+      flex: 1; min-width: 0; padding: 12px 14px; border-radius: 13px;
+      border: 1px solid rgba(34, 211, 238, 0.4); background: rgba(3, 6, 16, 0.94); color: #f8fafc; font-size: 0.94rem; outline: none;
     }
-    input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18); }
+    input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2), 0 0 18px rgba(168, 85, 247, 0.18); }
 
     button {
-      padding: 12px 14px; border: none; border-radius: 12px; font-weight: 900; font-size: 0.8rem;
-      letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      padding: 12px 14px; border: none; border-radius: 13px; font-weight: 900; font-size: 0.8rem;
+      letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer; white-space: nowrap;
     }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .btn-set { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04101d; box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); }
-    .btn-reset { background: rgba(251, 113, 133, 0.14); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.42); }
+    .btn-set { background: linear-gradient(135deg, var(--cyan), var(--blue), var(--violet)); color: #04101d; box-shadow: 0 0 20px rgba(34, 211, 238, 0.35); }
+    .btn-reset { background: rgba(251, 113, 133, 0.14); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.45); }
 
     .list-panel { flex: 1; display: flex; flex-direction: column; }
     .items { display: flex; flex-direction: column; gap: 8px; }
 
     .item {
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(4, 7, 17, 0.86); border: 1px solid rgba(148, 163, 184, 0.2);
-      border-left: 3px solid var(--cyan); border-radius: 13px; padding: 12px 14px;
+      background: linear-gradient(90deg, rgba(34, 211, 238, 0.08), rgba(4, 7, 17, 0.9) 45%, rgba(168, 85, 247, 0.08));
+      border: 1px solid rgba(148, 163, 184, 0.22); border-left: 3px solid var(--cyan);
+      border-radius: 14px; padding: 12px 14px;
     }
     .item-meta { font-size: 0.78rem; color: #94a3b8; }
-    .item-val { font-size: 1.08rem; font-weight: 900; color: #fff; text-shadow: 0 0 12px rgba(34, 211, 238, 0.32); }
-    .empty { text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 0.8rem; border: 1px dashed rgba(34, 211, 238, 0.32); border-radius: 13px; }
+    .item-val { font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 0 14px rgba(34, 211, 238, 0.36); }
+    .empty { text-align: center; padding: 24px 12px; color: #94a3b8; font-size: 0.8rem; border: 1px dashed rgba(34, 211, 238, 0.32); border-radius: 14px; }
     #msg { text-align: center; font-size: 0.78rem; font-weight: 800; margin-top: 10px; min-height: 18px; color: var(--neon); }
   </style>
 </head>
@@ -172,7 +182,7 @@
         <span class="badge" id="countBadge">0 Item</span>
       </div>
       <div class="row">
-        <input id="seqInput" placeholder="Contoh: 36-30-21" autocomplete="off">
+        <input id="seqInput" placeholder="Contoh: 23-30-21 (Enter = Set)" autocomplete="off" enterkeyhint="done">
         <button class="btn-set" id="btnSet">Set</button>
         <button class="btn-reset" id="btnReset">Reset</button>
       </div>
@@ -207,8 +217,8 @@
         try { tg.requestFullscreen(); } catch {}
       }
       try {
-        tg.setHeaderColor("#040711");
-        tg.setBackgroundColor("#040711");
+        tg.setHeaderColor("#030610");
+        tg.setBackgroundColor("#030610");
       } catch {}
       applyTgTopPadding();
       tg.onEvent?.("fullscreenChanged", applyTgTopPadding);
@@ -234,6 +244,7 @@
     const countBadge = document.getElementById("countBadge");
     const itemsBox = document.getElementById("itemsBox");
     const msgEl = document.getElementById("msg");
+    const seqInput = document.getElementById("seqInput");
     const btnSet = document.getElementById("btnSet");
     const btnReset = document.getElementById("btnReset");
 
@@ -319,10 +330,10 @@
       });
     }
 
-    btnSet.onclick = async () => {
+    async function handleSet() {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
-      const parts = document.getElementById("seqInput").value.trim().split(/[-,\s]+/).filter(Boolean);
-      if (!parts.length) return showMsg("Isi contoh: 36-30-21", true);
+      const parts = seqInput.value.trim().split(/[-,\s]+/).filter(Boolean);
+      if (!parts.length) return showMsg("Isi contoh: 23-30-21", true);
 
       btnSet.disabled = true;
       try {
@@ -336,7 +347,16 @@
       } finally {
         btnSet.disabled = false;
       }
-    };
+    }
+
+    btnSet.onclick = handleSet;
+
+    seqInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleSet();
+      }
+    });
 
     btnReset.onclick = async () => {
       if (!activeId) return showMsg("ID Telegram tidak terdeteksi", true);
@@ -344,9 +364,10 @@
       try {
         await replaceFirebaseNumbers([]);
         saveItems([]);
+        seqInput.value = "";
         renderItems();
         tg?.HapticFeedback?.notificationOccurred("warning");
-        showMsg("Daftar di-reset");
+        showMsg("Daftar & input di-reset");
       } catch {
         showMsg("Gagal reset Firebase", true);
       } finally {
